@@ -1,9 +1,5 @@
-data "aws_availability_zones" "available" {
-  state = "available"
-}
-
 locals {
-  azs         = slice(data.aws_availability_zones.available.names, 0, 2)
+  azs         = ["${var.aws_region}a", "${var.aws_region}b"]
   name_prefix = "${var.project_name}-${var.environment}"
   interface_endpoints = toset([
     "ecr.api",
@@ -16,8 +12,8 @@ locals {
 # -----------------------------------------------------------------------------
 # VPC & Internet Gateway (No NAT Gateway by design to save cost)
 # -----------------------------------------------------------------------------
-#checkov:skip=CKV2_AWS_11:VPC Flow Logs omitted to minimize CloudWatch ingestion costs
 resource "aws_vpc" "main" {
+  #checkov:skip=CKV2_AWS_11:VPC Flow Logs omitted to minimize CloudWatch ingestion costs
   cidr_block           = var.vpc_cidr
   enable_dns_support   = true
   enable_dns_hostnames = true
@@ -108,6 +104,7 @@ resource "aws_route_table_association" "private" {
 # Security Groups
 # -----------------------------------------------------------------------------
 resource "aws_security_group" "alb" {
+  #checkov:skip=CKV2_AWS_5:Attached to ALB in Phase 4
   name        = "${local.name_prefix}-alb-sg"
   description = "Security group for public Application Load Balancer"
   vpc_id      = aws_vpc.main.id
@@ -117,8 +114,8 @@ resource "aws_security_group" "alb" {
   }
 }
 
-#checkov:skip=CKV_AWS_260:Public HTTP ALB for assignment without custom domain/ACM cert
 resource "aws_vpc_security_group_ingress_rule" "alb_http" {
+  #checkov:skip=CKV_AWS_260:Public HTTP ALB for assignment without custom domain/ACM cert
   security_group_id = aws_security_group.alb.id
   description       = "Allow inbound HTTP from internet to ALB"
   cidr_ipv4         = "0.0.0.0/0"
@@ -137,6 +134,7 @@ resource "aws_vpc_security_group_egress_rule" "alb_to_ecs" {
 }
 
 resource "aws_security_group" "ecs_tasks" {
+  #checkov:skip=CKV2_AWS_5:Attached to ECS Service in Phase 5
   name        = "${local.name_prefix}-ecs-tasks-sg"
   description = "Security group for ECS Fargate tasks in private subnets"
   vpc_id      = aws_vpc.main.id
