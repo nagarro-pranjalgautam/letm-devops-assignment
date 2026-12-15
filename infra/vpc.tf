@@ -104,7 +104,6 @@ resource "aws_route_table_association" "private" {
 # Security Groups
 # -----------------------------------------------------------------------------
 resource "aws_security_group" "alb" {
-  #checkov:skip=CKV2_AWS_5:Attached to ALB in Phase 4
   name        = "${local.name_prefix}-alb-sg"
   description = "Security group for public Application Load Balancer"
   vpc_id      = aws_vpc.main.id
