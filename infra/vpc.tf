@@ -133,7 +133,6 @@ resource "aws_vpc_security_group_egress_rule" "alb_to_ecs" {
 }
 
 resource "aws_security_group" "ecs_tasks" {
-  #checkov:skip=CKV2_AWS_5:Attached to ECS Service in Phase 5
   name        = "${local.name_prefix}-ecs-tasks-sg"
   description = "Security group for ECS Fargate tasks in private subnets"
   vpc_id      = aws_vpc.main.id
